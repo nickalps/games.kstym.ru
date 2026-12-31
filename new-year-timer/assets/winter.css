@@ -1,0 +1,266 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  --gold: #ffe2a3;
+  --dial: min(72svh, 89vw);
+  --middle: 40%;
+  --size: min(12.3vw, 19svh);
+  --ease: cubic-bezier(.2,.75,.17,1);
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  height: 100dvh;
+  background: #030d47;
+  color: #fff;
+  font: 16px "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.defs { display: none }
+#scene, #sky, #curtain, #flash, main { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none }
+#stars, #landscape { position: absolute; background: center / 100% 100% no-repeat; will-change: transform }
+#stars {
+  width: max(102vw,181.33svh); height: max(102svh,57.375vw);
+  top: 17%; left: 17.8%; translate: -17.8% -17%; background-image: url(stars.webp)
+}
+#ridge, #landscape { position:absolute; left: 50%; bottom: -2%; width: max(102.5%, 122svh); height: 104%; translate: -50% 0; background: url(square.webp) center / 100% 100% no-repeat }
+#ridge { background-image: url(ridge.webp); will-change: transform }
+#lights { position:absolute; left:0; width:100%; top:38%; height:62%; pointer-events:none; mix-blend-mode:screen }
+#eco[aria-pressed="true"] { color:#bcf6c9; background:#2c725966; border-color:#a5f6cb88 }
+body.lite button { backdrop-filter:none }
+body.lite .light { animation:none; opacity:.4 }
+body.lite #arc { filter:none }
+#aurora, #salute { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen }
+#aurora, #veil { transition: opacity 1.4s ease-in-out }
+body[data-phase="waiting"] #aurora { opacity: .28 }
+body[data-phase="newyear"] #aurora { opacity: .66 }
+#aurora.fallback, #veil { display:none }
+#aurora.fallback + #veil {
+  display:block; position:absolute; left:-11%; top:-6%; width:122%; height:110%;
+  mix-blend-mode:screen; opacity:.9; animation:polarDrift 11s ease-in-out infinite alternate;
+}
+body[data-phase="waiting"] #aurora.fallback + #veil { opacity:.29 }
+@keyframes polarDrift {
+  from { transform:translate3d(-6%,0,0) scaleY(1.04) }
+  to { transform:translate3d(7%,-3%,0) scaleY(.93) }
+}
+.light {
+  position: absolute;
+  width: var(--w);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  background: radial-gradient(closest-side, #fff 0%, #ffecaa 6%, #ff9c4252 30%, transparent);
+  mix-blend-mode: screen;
+  animation: twinkle var(--period) infinite ease-in-out alternate;
+}
+.light::after, .light::before {
+  content: ""; position: absolute; inset: 10% 48%;
+  background: linear-gradient(transparent,#fffbe5,transparent);
+}
+.light::after { transform: rotate(90deg) }
+@keyframes twinkle { from { opacity: .08; scale: .7 } to { opacity: .95; scale: 1.14 } }
+#curtain {
+  background: radial-gradient(ellipse at 50% 38%, #02092885, transparent 63%), linear-gradient(transparent 48%,#07165240 85%,#06103855);
+  opacity: 0; transition: opacity 1.2s;
+}
+body:not([data-phase="waiting"]) #curtain { opacity: 1 }
+#sky { mix-blend-mode: screen }
+header, footer {
+  position: fixed; left: 0; right: 0; display: flex; align-items: center;
+  z-index: 2; pointer-events: none;
+}
+header { top: 0; justify-content: space-between; padding: clamp(18px,3.6vh,46px) 3.1vw }
+.mark { display: flex; gap: .42em; align-items: center; color: var(--gold); font: clamp(25px,2.05vw,48px) Georgia, serif; letter-spacing: .07em }
+.mark svg { width: 1.25em; filter: drop-shadow(0 0 7px #ffb95255) }
+.buttons { display: flex; gap: 12px }
+button {
+  cursor: pointer; pointer-events: auto; color: #fffcf5; border: 1px solid #fff4;
+  background: #1b285440; border-radius: 100px; display: flex; justify-content: center;
+  align-items: center; padding: 0;
+  transition: background .25s, border-color .25s, transform .25s;
+  backdrop-filter: blur(12px);
+}
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px }
+button:hover { border-color: #ffedc3bc; background: #49609482; transform: translateY(-2px) }
+button:active { transform: scale(.95) }
+button svg { width: 1.45em; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; fill: none }
+.buttons button { width: 3.1em; aspect-ratio: 1; font-size: clamp(14px,1vw,23px) }
+[aria-pressed="true"] .off, [aria-pressed="false"] .on, .stop, body.demo .play, [hidden] { display: none !important }
+body.demo .stop { display: block }
+footer { bottom: max(env(safe-area-inset-bottom),4.5svh); justify-content: center }
+#preview {
+  padding: .92em 1.55em; gap: .74em; background: #071434b8;
+  border-color: #fffbeb75; font: 500 clamp(14px,1vw,23px) "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 4px 20px #0010393d;
+}
+#preview:hover { background: #101f49e8; border-color: var(--gold) }
+#preview svg { width: 1.08em; color: var(--gold) }
+#help {
+  --edge: clamp(16px, 2.6vw, 48px);
+  position: fixed; inset: auto 0 0 auto; z-index: 3;
+  width: clamp(132px, 13vw, 220px); height: clamp(112px, 15svh, 180px);
+  pointer-events: none;
+}
+#helpAnchor {
+  position: absolute; right: max(var(--edge),env(safe-area-inset-right));
+  bottom: max(var(--edge),env(safe-area-inset-bottom)); pointer-events: auto;
+}
+#helpButton {
+  width: 44px; height: 44px; font: 24px Georgia,serif; color: var(--gold);
+  border-color: #ffe5b37d; background: #071437d9; box-shadow: 0 3px 18px #02092042;
+  transition: opacity .2s, border-color .2s, background .2s;
+}
+#helpButton:hover, #helpButton[aria-expanded=true] {
+  transform: none; border-color: var(--gold); background: #162b58;
+}
+#helpPanel { position: absolute; right: 0; bottom: 100%; width: min(340px, 100vw - 2 * var(--edge)); padding-bottom: 10px }
+.helpCard {
+  padding: 20px; border: 1px solid #f8d89b62; border-radius: 20px;
+  background: linear-gradient(145deg,#142959f7,#050d30f7); box-shadow: 0 12px 45px #03091c70;
+  font-size: 14px; line-height: 1.45; white-space: normal;
+  max-height: calc(100dvh - 84px - var(--edge) - env(safe-area-inset-bottom)); overflow-y: auto;
+  animation: showHelp .18s var(--ease);
+}
+@keyframes showHelp { from { opacity: 0; transform: translateY(5px) } }
+.helpCard h2 { display: flex; align-items: center; gap: 9px; color: var(--gold); font: 22px Georgia,serif; margin: 0 }
+.helpCard h2 svg { width: 24px }
+.helpCard p { margin: 12px 0 16px; color: #dbe6ff }
+.helpCard p:last-child { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #fff2 }
+.shortcut { display: flex; align-items: center; gap: 12px; margin: 7px 0 }
+.shortcut svg, .touchHint { display: none }
+.shortcut svg { width: 21px; fill: none; stroke: var(--gold); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.65 }
+.touchHint { font-size: 13px; color: #dbe6ff; margin-top: 12px }
+@media (hover:none), (pointer:coarse) {
+  .shortcut kbd, .keyboardHint { display: none }
+  .shortcut svg, .touchHint { display: block }
+}
+kbd { flex: 0 0 38px; text-align: center; padding: 3px 0; border: 1px solid #ffdeab55; border-radius: 7px; background: #ffffff0e; color: var(--gold); font: 600 13px "Segoe UI",sans-serif }
+@media (hover:hover) and (pointer:fine) {
+  #help { pointer-events: auto; max-width: max(64px, 50vw - 125px) }
+  #helpButton { opacity: 0 }
+  #help:hover #helpButton, #helpButton:focus-visible, #helpButton[aria-expanded=true] { opacity: 1 }
+}
+@media (max-width: 385px) {
+  #help { --edge: 8px }
+  #preview { max-width: calc(100vw - 110px); padding-inline: .7em }
+}
+.play { fill: currentColor; stroke: none }
+section {
+  position: absolute; top: var(--middle); left: 50%; translate: -50% -50%;
+  text-align: center; white-space: nowrap; opacity: 0; visibility: hidden;
+}
+body[data-phase="waiting"] #waiting, body[data-phase="final"] #final, body[data-phase="newyear"] #newyear {
+  visibility: visible; opacity: 1;
+}
+#waiting { top: 36.5%; transition: opacity .45s, scale .75s var(--ease), filter .5s,visibility .75s; }
+body:not([data-phase="waiting"]) #waiting { scale: 1.25; filter: blur(14px) }
+h1 { display: flex; align-items: center; justify-content: center; margin: 0; gap: .5em; font: 400 min(4.1vw,6.25svh)/1.2 Georgia,"Times New Roman",serif; color: #ffe2a6; text-shadow: 0 0 24px #ffc35445 }
+.trim { display: inline-block; position: relative; height: 1px; width: 1.68em; background: linear-gradient(90deg,transparent,#ffe0a3) }
+.trim::before, .trim::after { position: absolute; content: ""; right: -.16em; top: 0; width: .32em; height: .45em; translate: 0 -50%; background: #ffe2a6; clip-path: polygon(50% 0,61% 36%,100% 50%,61% 64%,50% 100%,39% 64%,0 50%,39% 36%) }
+.trim::after { right: .21em; scale: .46 }
+.trim:last-child { transform: rotate(180deg) }
+#units {
+  font-size: var(--size);
+  display: flex; margin: .13em auto 0; align-items: flex-start; justify-content: center; gap: .405em;
+  font-variant-numeric: tabular-nums;
+}
+#units > div { position: relative; min-width: 1.14em }
+#units strong {
+  display: block; font: 300 1em/1.1 "Segoe UI Light","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -.04em; padding-right: .04em;
+  text-shadow: 0 0 .18em #b6e1ff50, 0 4px 18px #0a164933;
+}
+#units > div:not(:last-child)::after {
+  content: ""; position: absolute; right: -.241em; top: .407em;
+  width: .075em; height: .075em; border-radius: 50%; background: var(--gold);
+  box-shadow: 0 .29em var(--gold); filter: drop-shadow(0 0 8px #ffbe4555);
+}
+small, #unit { display: block; color: #f3f6ff; margin-top: .92em; text-transform: uppercase; font-size: clamp(12px, .098em, 40px); font-weight: 500; letter-spacing: .26em; padding-left: .26em }
+#final { width: var(--dial); height: var(--dial); color: var(--gold); transition: opacity .45s, scale .8s var(--ease),visibility .8s }
+body[data-phase="final"] #final { transition: none }
+body[data-phase="newyear"] #final { scale: 1.55 }
+#dial { width: 100%; height: 100%; overflow: visible }
+#arc, #needle, #compass { filter: drop-shadow(0 0 4px #ff982a) drop-shadow(0 0 13px #ffb4199c) }
+#needle { color: white }
+.face { position: absolute; inset: 0; display: grid; place-items: center }
+.face svg { position: absolute; width: 7%; top: 22%; filter: drop-shadow(0 0 12px #ffc059) }
+#count, #year {
+  font: 400 calc(var(--dial) * .395)/1 "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.045em; padding-right: .045em;
+  background: linear-gradient(165deg,#fff3cc 20%,#ffd071 36%,#fffdeb 49%,#ffdc8f 63%,#e79530 80%);
+  background-clip: text; -webkit-background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 .07em #ff9e35aa) drop-shadow(0 0 .2em #ff9a2645);
+}
+#unit { position: absolute; bottom: 25%; margin: 0; font-size: calc(var(--dial) * .032); color: #fff1ca }
+body[data-phase="final"] #dial { animation: reveal 1.45s var(--ease) both }
+body[data-phase="final"] .face { animation: emerge .75s var(--ease) both }
+@keyframes reveal { from { opacity: 0; transform: scale(.2) rotate(-95deg) } }
+@keyframes emerge { from { opacity: .18; scale: .66; filter: blur(7px) } }
+#newyear { top: 37% }
+#newyear h1 { font-size: min(7vw,10svh); color: #fff8eb; text-shadow: 0 0 20px #ffdb6380,0 4px 15px #000945 }
+#year {
+  font-size: min(22vw,32svh); margin: 0;
+  background-image: linear-gradient(112deg,transparent 40%,#fffeef 49%,transparent 56%),
+    linear-gradient(166deg,#fff3cc 20%,#ffd071 36%,#fffdeb 49%,#ffdc8f 63%,#e79530 80%);
+  background-size: 320% 100%,100% 100%;
+}
+body[data-phase="newyear"] #year { animation: polish 5s ease-in-out infinite }
+@keyframes polish { 0%,10% { background-position: 100% 0,0 0 } 60%,100% { background-position: 0% 0,0 0 } }
+.ornament { font-size: min(5vw,6.5svh); color: var(--gold); display: flex; justify-content: center; align-items: center; gap: .4em }
+.ornament svg { width: 1em }
+#flash { background: radial-gradient(ellipse at center 40%,#fff,#ffe4a9 30%,#ffb74000 74%); opacity: 0 }
+body[data-phase="newyear"] #newyear { animation: emerge 1.2s var(--ease) both }
+@media(max-aspect-ratio: 5/4) {
+  #landscape, #ridge { width: max(105%,101svh); height: min(102%,102vw); min-height: 78%; }
+  #scene { background: linear-gradient(#000634,#010844 30%,#051753) }
+  :root { --size: 17vw }
+  h1 { font-size: 6.4vw }
+  #waiting { top: 39% }
+  #units:has(#days:not([hidden])) { font-size: 12.8vw }
+}
+@media(max-aspect-ratio: 4/5) {
+  header { padding: 22px 5vw }
+  #landscape { width:max(130vw,87svh); height:64%; min-height:0; left:21%; translate:-27% 0 }
+  #ridge { min-height:0; height:85% }
+  .mark { font-size: 22px }
+  #units { margin-top: .28em }
+  #units small { font-size: min(.148em, 2.45vw); letter-spacing: .18em }
+  #newyear h1 { font-size: 9vw }
+  #year { font-size: 33vw }
+  .ornament { font-size: 9vw }
+  .buttons { gap: 8px }
+  .buttons button { width: 40px }
+  #preview { font-size: 13px }
+  #stars { left: 21% }
+  #newyear { top: 40% }
+}
+@media(min-aspect-ratio: 21/10) {
+  #landscape { height: 115%; bottom: -3% }
+  #waiting { top: 33% }
+  #stars { top: 11% }
+}
+@media(max-height: 540px) {
+  header { padding: 10px 2vw }
+  .mark { font-size: 18px }
+  .buttons button { width: 34px }
+  #preview { padding: .65em 1.25em; font-size: 12px }
+  small { font-size: 10px }
+  #units { margin-top: .05em }
+}
+@media(min-aspect-ratio: 4/5) {
+  #waiting { top:32% }
+  #waiting:has(#days:not([hidden])) { top:30% }
+  #units { font-size:min(var(--size),17svh) }
+}
+@media(max-height: 400px) and (orientation:landscape) {
+  #waiting, #waiting:has(#days:not([hidden])) { top:29% }
+  #units { font-size:15svh }
+}
+@media(prefers-reduced-motion: reduce) {
+  *,*::before,*::after { transition: none !important; animation: none !important }
+}
