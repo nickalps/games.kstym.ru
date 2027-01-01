@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15151e">
+  <title>Rivals Draft — кастомное лобби</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="roster.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="./index.html"><span class="brand-mark" aria-hidden="true">◈</span> RIVALS <em>DRAFT</em></a>
+    <button class="outline" id="open-roster" type="button">Ростер <span id="hero-total"></span></button>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="season"><span></span> MARVEL RIVALS · СЕЗОН 11.5</p>
+      <h1>Кастомное лобби<span>.</span></h1>
+      <p class="description">Две команды по шесть. По два героя каждой роли, без повторов.</p>
+    </div>
+    <div id="teams" class="battlefield" aria-label="Составы команд"></div>
+    <div class="actions">
+      <button class="primary" id="roll" type="button"><span aria-hidden="true">⤨</span> Перемешать героев</button>
+      <button class="outline" id="copy" type="button">Скопировать составы</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </main>
+  <footer>
+    <span>Фанатский инструмент для кастомных игр</span>
+    <a href="https://www.marvelrivals.com/heroes/" target="_blank" rel="noopener">Герои и способности ↗</a>
+  </footer>
+
+  <dialog id="roster-dialog" aria-labelledby="roster-title">
+    <div class="dialog-head">
+      <div><p class="season">СЕЗОН 11.5</p><h2 id="roster-title">Ростер героев</h2></div>
+      <form method="dialog"><button class="outline" aria-label="Закрыть ростер">✕</button></form>
+    </div>
+    <p class="rules">Каждой команде нужен мейн-танк и мейн-саппорт. В этой жеребьёвке мейн-танки держат фронт барьерами, стенами или защитными умениями, а мейн-саппорты регулярно восстанавливают здоровье союзников. У Дэдпула три роли.</p>
+    <label for="search">Поиск по имени героя</label>
+    <input id="search" type="search" placeholder="Например, Luna Snow">
+    <div id="hero-list" class="hero-list"></div>
+  </dialog>
+</body>
+</html>
